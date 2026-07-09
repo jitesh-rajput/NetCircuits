@@ -2,9 +2,30 @@
 
 This document outlines the architecture, system design, and implementation plan for the Network Circuit Management application.
 
-## User Review Required
+## User Review Required: Advanced Inventory Features (Phase 2.1)
 
-The plan has been updated based on your feedback. Please review the final design. If everything looks good, click **Proceed** and I will generate the final, complete prompt/requirements document as requested, or begin scaffolding the project.
+Based on your new requirements, we are expanding the Inventory feature set. Please review the proposed approach below and click **Proceed** to authorize execution.
+
+### 1. Comprehensive Forms (Nested Data)
+The "Add/Edit Circuit" modal will be expanded to include tabs or sections for:
+*   **General details** (ID, Type, Status, Bandwidth)
+*   **Financial details** (Base Cost, Tax %, Currency, Billing Period)
+*   **Commercial details** (Contract Type, Start/End Date, Coupa Number, Budget Ref)
+*   **Backend Update**: The `CircuitSerializer` in Django will be rewritten to support *nested writable serialization*. This means a single POST/PUT request from the frontend will create/update the Circuit, its `CircuitFinancials`, and its `ContractDetails` simultaneously.
+
+### 2. Multi-Field Advanced Search
+*   We will introduce a "Filter" panel in the UI. Instead of just a single global search bar, users will be able to specifically search by `Vendor = X`, `Status = Y`, or `Circuit ID = Z`.
+*   **Backend Update**: We will integrate `django-filter` to allow the REST API to handle complex query parameters (e.g., `/api/inventory/circuits/?status=Active&vendor__name=AT&T`).
+
+### 3. Bulk Excel Upload
+*   We will add an "Upload Excel" button next to "New Circuit".
+*   **Backend Update**: We will create a new API endpoint (`/api/inventory/circuits/upload/`) using the `openpyxl` library to parse `.xlsx` files.
+*   **Logic**: The backend will iterate through the rows, check if `circuit_id` already exists (to prevent duplicates), dynamically lookup `Vendor` and `Site` by name (creating them if they don't exist, or rejecting if strict mapping is preferred), and bulk create the circuits and their financials.
+
+> [!IMPORTANT]
+> **Open Question for Excel Upload**: When a user uploads an Excel file with a Vendor or Site name that *does not* exist in the database, should the system automatically create a new Vendor/Site, or should it throw an error and reject that row? (For now, I will assume it should dynamically create them to ensure smooth uploads, but let me know if you prefer strict rejection).
+
+---
 
 ## Finalized System Design Decisions
 
