@@ -1,0 +1,9 @@
+django==4.2.30
+djangorestframework
+django-cors-headers
+django-filter
+django-auth-ldap
+python-ldap
+celery
+redis
+openpyxl
