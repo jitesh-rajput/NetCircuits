@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Polyline, Tooltip } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Network, Server, Globe, Shield, RefreshCw, Layers, X } from 'lucide-react';
+import { Network, Server, Globe, Shield, RefreshCw, Layers, X, ClipboardList, Receipt } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import axios from 'axios';
 
@@ -276,6 +276,14 @@ export default function MapView() {
           <Link to="/map" className="flex items-center gap-3 px-4 py-3 bg-blue-50 text-blue-700 rounded-lg font-semibold">
             <Globe size={20} />
             <span>Map View</span>
+          </Link>
+          <Link to="/orders" className="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-lg font-medium">
+            <ClipboardList size={20} />
+            <span>Order Track</span>
+          </Link>
+          <Link to="/invoices" className="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-lg font-medium">
+            <Receipt size={20} />
+            <span>Invoices</span>
           </Link>
           <Link to="/admin" className="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-lg font-medium">
             <Shield size={20} />

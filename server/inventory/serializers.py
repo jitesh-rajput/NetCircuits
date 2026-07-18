@@ -1,5 +1,11 @@
 from rest_framework import serializers
-from .models import Location, Site, Vendor, Circuit, CircuitFinancials, ContractDetails
+from .models import Location, Site, Vendor, Circuit, CircuitFinancials, ContractDetails, CircuitOrder, OrderComment, BillingAccount, Invoice, InvoiceItem
+
+class BillingAccountSerializer(serializers.ModelSerializer):
+    vendor_name = serializers.CharField(source='vendor.name', read_only=True)
+    class Meta:
+        model = BillingAccount
+        fields = '__all__'
 
 class LocationSerializer(serializers.ModelSerializer):
     class Meta:
@@ -35,6 +41,7 @@ class CircuitSerializer(serializers.ModelSerializer):
     vendor_details = VendorSerializer(source='vendor', read_only=True)
     endpoint_a_details = SiteSerializer(source='endpoint_a', read_only=True)
     endpoint_b_details = SiteSerializer(source='endpoint_b', read_only=True)
+    billing_account_details = BillingAccountSerializer(source='billing_account', read_only=True)
 
     class Meta:
         model = Circuit
@@ -78,4 +85,50 @@ class CircuitSerializer(serializers.ModelSerializer):
             for contract_data in contracts_data:
                 ContractDetails.objects.create(circuit=instance, **contract_data)
                 
+        return instance
+
+class OrderCommentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OrderComment
+        fields = '__all__'
+
+class CircuitOrderSerializer(serializers.ModelSerializer):
+    comments = OrderCommentSerializer(many=True, read_only=True)
+    circuit_details = CircuitSerializer(source='circuit', read_only=True)
+
+    class Meta:
+        model = CircuitOrder
+        fields = '__all__'
+
+class InvoiceItemSerializer(serializers.ModelSerializer):
+    circuit_details = CircuitSerializer(source='circuit', read_only=True)
+    class Meta:
+        model = InvoiceItem
+        fields = '__all__'
+
+class InvoiceSerializer(serializers.ModelSerializer):
+    items = InvoiceItemSerializer(many=True, required=False)
+    billing_account_details = BillingAccountSerializer(source='billing_account', read_only=True)
+
+    class Meta:
+        model = Invoice
+        fields = '__all__'
+
+    def create(self, validated_data):
+        items_data = validated_data.pop('items', [])
+        invoice = Invoice.objects.create(**validated_data)
+        for item_data in items_data:
+            InvoiceItem.objects.create(invoice=invoice, **item_data)
+        return invoice
+
+    def update(self, instance, validated_data):
+        items_data = validated_data.pop('items', None)
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+        instance.save()
+
+        if items_data is not None:
+            instance.items.all().delete()
+            for item_data in items_data:
+                InvoiceItem.objects.create(invoice=instance, **item_data)
         return instance

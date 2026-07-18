@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Network, Server, Globe, Search, Plus, X, Edit2, Trash2, Upload, Filter, FileSpreadsheet, Shield, CheckSquare, Square } from 'lucide-react';
+import { Network, Server, Globe, Search, Plus, X, Edit2, Trash2, Upload, Filter, FileSpreadsheet, Shield, CheckSquare, Square, ClipboardList, Receipt } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import * as XLSX from 'xlsx';
@@ -627,6 +627,8 @@ export default function InventoryDashboard() {
         <nav className="flex-1 px-4 mt-6 space-y-2">
           <Link to="/" className="flex items-center gap-3 px-4 py-3 bg-blue-50 text-blue-700 rounded-lg font-semibold"><Server size={20} /><span>Inventory</span></Link>
           <Link to="/map" className="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-lg font-medium"><Globe size={20} /><span>Map View</span></Link>
+          <Link to="/orders" className="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-lg font-medium"><ClipboardList size={20} /><span>Order Track</span></Link>
+          <Link to="/invoices" className="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-lg font-medium"><Receipt size={20} /><span>Invoices</span></Link>
           <Link to="/admin" className="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-lg font-medium"><Shield size={20} /><span>Admin Portal</span></Link>
         </nav>
       </aside>

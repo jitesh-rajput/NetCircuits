@@ -4,10 +4,12 @@ from rest_framework.response import Response
 from django.db.models import Sum, Count
 from django_filters.rest_framework import DjangoFilterBackend
 import openpyxl
-from .models import Location, Site, Vendor, Circuit, CircuitFinancials, ContractDetails
+from .models import Location, Site, Vendor, Circuit, CircuitFinancials, ContractDetails, CircuitOrder, OrderComment, BillingAccount, Invoice, InvoiceItem
 from .serializers import (
     LocationSerializer, SiteSerializer, VendorSerializer, 
-    CircuitSerializer, CircuitFinancialsSerializer, ContractDetailsSerializer
+    CircuitSerializer, CircuitFinancialsSerializer, ContractDetailsSerializer,
+    CircuitOrderSerializer, OrderCommentSerializer,
+    BillingAccountSerializer, InvoiceSerializer, InvoiceItemSerializer
 )
 
 class LocationViewSet(viewsets.ModelViewSet):
@@ -101,3 +103,48 @@ class UploadExcelView(APIView):
             
         except Exception as e:
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+class CircuitOrderViewSet(viewsets.ModelViewSet):
+    queryset = CircuitOrder.objects.all()
+    serializer_class = CircuitOrderSerializer
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ['status', 'order_type', 'circuit__circuit_id']
+
+    def perform_update(self, serializer):
+        instance = serializer.save()
+        if instance.status == 'Completed':
+            circuit = instance.circuit
+            if instance.order_type == 'New':
+                circuit.status = 'Active'
+            elif instance.order_type == 'Cease':
+                circuit.status = 'Ceased'
+            circuit.save()
+        elif instance.current_stage == 'Completed':
+            instance.status = 'Completed'
+            instance.save()
+            circuit = instance.circuit
+            if instance.order_type == 'New':
+                circuit.status = 'Active'
+            elif instance.order_type == 'Cease':
+                circuit.status = 'Ceased'
+            circuit.save()
+
+class OrderCommentViewSet(viewsets.ModelViewSet):
+    queryset = OrderComment.objects.all()
+    serializer_class = OrderCommentSerializer
+
+class BillingAccountViewSet(viewsets.ModelViewSet):
+    queryset = BillingAccount.objects.all()
+    serializer_class = BillingAccountSerializer
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ['vendor__name']
+
+class InvoiceViewSet(viewsets.ModelViewSet):
+    queryset = Invoice.objects.all().order_by('-billing_period')
+    serializer_class = InvoiceSerializer
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ['status', 'billing_account__account_number', 'billing_period', 'discrepancy_found']
+
+class InvoiceItemViewSet(viewsets.ModelViewSet):
+    queryset = InvoiceItem.objects.all()
+    serializer_class = InvoiceItemSerializer
